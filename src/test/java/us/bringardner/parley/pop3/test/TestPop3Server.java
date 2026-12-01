@@ -47,7 +47,7 @@ import us.bringardner.parley.net.sasl.SaslException;
 import us.bringardner.parley.net.sasl.ScramMechanism;
 import us.bringardner.parley.net.ServerTestSupport;
 import us.bringardner.parley.net.server.FileUserRegistry;
-import us.bringardner.parley.net.server.IServer;
+import us.bringardner.parley.net.server.Server;
 import us.bringardner.parley.pop3.server.Maildrop;
 import us.bringardner.parley.pop3.server.Pop3Server;
 import us.bringardner.parley.logging.testing.ErrorsExpected;
@@ -73,7 +73,7 @@ public class TestPop3Server {
 		System.setProperty("parley.mail.pop3.keyStorePassword", ServerTestSupport.KEYSTORE_PASSWORD);
 		System.setProperty("parley.mail.pop3.keyStoreType", "PKCS12");
 		System.setProperty("parley.mail.pop3." + FileUserRegistry.PROP_FILE_NAME, ACL_FILE);
-		System.setProperty("parley.mail.pop3." + IServer.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
+		System.setProperty("parley.mail.pop3." + Server.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
 
 		root = FileSourceFactory.getDefaultFactory().createTempDirectory("pop3test");
 		us.bringardner.parley.mail.store.MailLocks.writeStoreSettings(root, us.bringardner.parley.net.lock.Sharing.OFF);
