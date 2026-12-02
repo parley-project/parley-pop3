@@ -35,15 +35,15 @@ import us.bringardner.parley.pop3.POP3;
  * <p>
  * A server reads its settings from its own configuration (the system properties for a server made
  * by code, see parley-core's {@code BaseObject.setConfiguration}), or they are set with the matching
- * setter. A server's own settings (port, key store, limits, user registry, autologout, requireTls,
+ * setter. A server's own settings (port, key store, limits, user registry, maxIdleTime, requireTls,
  * utf8Downgrade) are read with its property prefix: {@value #POP3_PREFIX}, or {@value #POP3S_PREFIX}
- * for a server with implicit TLS (parley.mail.pop3s.autologout, say).
+ * for a server with implicit TLS (parley.mail.pop3s.maxIdleTime, say).
  * <table>
  * <caption>Configuration</caption>
  * <tr><td>parley.mail.pop3.port</td><td>110</td><td>Port (parley.mail.pop3s.port, 995, with implicit TLS)</td></tr>
  * <tr><td>parley.mail.root</td><td>(required)</td><td>Maildrop root; the store carries its own settings (parley-mail's MailLocks)</td></tr>
  * <tr><td>parley.mail.fileSource</td><td>default factory</td><td>FileSource factory for the root</td></tr>
- * <tr><td>parley.mail.pop3.autologout</td><td>600000 ms</td><td>Idle sessions are closed (RFC 1939: at least 10 minutes)</td></tr>
+ * <tr><td>parley.mail.pop3.maxIdleTime</td><td>10m</td><td>Idle sessions are closed (RFC 1939: at least 10 minutes)</td></tr>
  * <tr><td>parley.mail.pop3.loginFailureDelay</td><td>1000 ms</td><td>Delay before replying to a failed login</td></tr>
  * <tr><td>parley.mail.pop3.maxLoginAttempts</td><td>3</td><td>Failed logins before the connection is closed</td></tr>
  * <tr><td>parley.mail.pop3.requireTls</td><td>false</td><td>Refuse USER, PASS, APOP and AUTH until STLS (or implicit TLS)</td></tr>
@@ -69,12 +69,8 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	public static final String DEFAULT_ROOT_WINDOWS = "C:/pop3";
 	public static final String DEFAULT_ROOT = "/pop3";
 
-	/** RFC 1939 section 3: the autologout timer must be at least 10 minutes. */
-	public static final int DEFAULT_AUTOLOGOUT = 10 * 60 * 1000;
-	/** A server's idle time setting, after its prefix ({@value #POP3_PREFIX} or {@value #POP3S_PREFIX}) */
-	public static final String AUTOLOGOUT = "autologout";
-	/** The POP3 (port 110) server's {@link #AUTOLOGOUT} */
-	public static final String AUTOLOGOUT_PROP = POP3_PREFIX + "." + AUTOLOGOUT;
+	/** RFC 1939 section 3: the autologout timer must be at least 10 minutes. The default of {@code maxIdleTime}. */
+	public static final long DEFAULT_POP3_MAX_IDLE_TIME = 10 * 60 * 1000L;
 
 	/** Delay (ms) before replying to a failed login, to slow down password guessing. */
 	public static final int DEFAULT_LOGIN_FAILURE_DELAY = 1000;
@@ -131,8 +127,8 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	}
 
 	@Override
-	protected void onAutologoutChanged(int autologout) {
-		setMaxIdleConnection(autologout);
+	protected long getDefaultMaxIdleTime() {
+		return DEFAULT_POP3_MAX_IDLE_TIME;
 	}
 
 	public Pop3Server() {
@@ -192,8 +188,6 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 
 	/** This server's own settings, read when it is made and again when the start has read its file */
 	private void readServerSettings() {
-		initAutologout(propertyName(AUTOLOGOUT), DEFAULT_AUTOLOGOUT);
-		setMaxIdleConnection(getAutologout());
 		setRequireTls(getBooleanProperty(propertyName(REQUIRE_TLS), false));
 		initMaildropRoot(FILE_SOURCE_PROP, null, ROOT_PROP, null, DEFAULT_ROOT, DEFAULT_ROOT_WINDOWS);
 	}

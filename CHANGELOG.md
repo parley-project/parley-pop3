@@ -2,6 +2,11 @@
 
 ## parley-pop3 2.0.0 (unreleased)
 
+### Changed (2026-12-02: the idle time is `maxIdleTime`)
+
+- **`parley.mail.pop3.autologout` is now `maxIdleTime`** (default 10 minutes, `Pop3Server.DEFAULT_POP3_MAX_IDLE_TIME`; `setMaxIdleTime()`).
+  `AUTOLOGOUT`, `AUTOLOGOUT_PROP`, `DEFAULT_AUTOLOGOUT` and `setAutologout()` are removed.
+
 ### Changed (2026-11-11: session IDs in the log, To-Do 19.7)
 
 - **QUIT says so in the log**: with parley-net's session IDs, the server's disconnect line for a session
