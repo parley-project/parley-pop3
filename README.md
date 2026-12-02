@@ -81,7 +81,7 @@ A server reads its settings from its own configuration (given by whoever made it
 | `parley.mail.pop3.port` | 110 | Port (used by `Pop3Server.main`) |
 | `parley.mail.pop3s.port` | 995 | Port of POP3 with implicit TLS (`pop3s`, which runs when `parley.servers` lists it and it has a key store) |
 | `parley.mail.root` | (required) | Maildrop root; the store has its own settings (see parley-mail) |
-| `parley.mail.fileSource` | default factory | FileSource factory for the root |
+| `parley.mail.dataStore` | none | Where the servers keep their data: a path on the default file system or a `filesource:` URL (any file system). `parley.mail.root` is a path inside it; with no root the data store is the root |
 | `parley.mail.pop3.maxIdleTime` | `10m` | Idle sessions are closed (a duration: `15m`; a bare number is ms; 0 never). RFC 1939 requires at least 10 minutes. `setMaxIdleTime()` |
 | `parley.mail.pop3.loginFailureDelay` | 1000 ms | Delay before replying to a failed login. `setLoginFailureDelay()` |
 | `parley.mail.pop3.requireTls` | false | Refuse USER, PASS, APOP and AUTH until STLS (or implicit TLS). `setRequireTls()` |

@@ -42,7 +42,7 @@ import us.bringardner.parley.pop3.POP3;
  * <caption>Configuration</caption>
  * <tr><td>parley.mail.pop3.port</td><td>110</td><td>Port (parley.mail.pop3s.port, 995, with implicit TLS)</td></tr>
  * <tr><td>parley.mail.root</td><td>(required)</td><td>Maildrop root; the store carries its own settings (parley-mail's MailLocks)</td></tr>
- * <tr><td>parley.mail.fileSource</td><td>default factory</td><td>FileSource factory for the root</td></tr>
+ * <tr><td>parley.mail.dataStore</td><td>none</td><td>Where the servers keep their data: a path or a filesource: URL</td></tr>
  * <tr><td>parley.mail.pop3.maxIdleTime</td><td>10m</td><td>Idle sessions are closed (RFC 1939: at least 10 minutes)</td></tr>
  * <tr><td>parley.mail.pop3.loginFailureDelay</td><td>1000 ms</td><td>Delay before replying to a failed login</td></tr>
  * <tr><td>parley.mail.pop3.maxLoginAttempts</td><td>3</td><td>Failed logins before the connection is closed</td></tr>
@@ -65,9 +65,6 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	/** A properties file main loads into the system properties. */
 	public static final String CONFIG_PROP = POP3_PREFIX + ".configFile";
 	public static final String ROOT_PROP = MAIL_ROOT_PROP;
-	public static final String FILE_SOURCE_PROP = MAIL_FILE_SOURCE_PROP;
-	public static final String DEFAULT_ROOT_WINDOWS = "C:/pop3";
-	public static final String DEFAULT_ROOT = "/pop3";
 
 	/** RFC 1939 section 3: the autologout timer must be at least 10 minutes. The default of {@code maxIdleTime}. */
 	public static final long DEFAULT_POP3_MAX_IDLE_TIME = 10 * 60 * 1000L;
@@ -189,7 +186,6 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	/** This server's own settings, read when it is made and again when the start has read its file */
 	private void readServerSettings() {
 		setRequireTls(getBooleanProperty(propertyName(REQUIRE_TLS), false));
-		initMaildropRoot(FILE_SOURCE_PROP, null, ROOT_PROP, null, DEFAULT_ROOT, DEFAULT_ROOT_WINDOWS);
 	}
 
 	@Override

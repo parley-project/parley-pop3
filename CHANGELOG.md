@@ -2,6 +2,10 @@
 
 ## parley-pop3 2.0.0 (unreleased)
 
+### Changed (2026-12-02: the DataStore)
+
+- **`FILE_SOURCE_PROP` is removed**, with the `fileSource` setting; the POP3 server's root is a path inside the suite's DataStore (`parley.mail.dataStore`, see parley-mail).
+
 ### Changed (2026-12-02: the idle time is `maxIdleTime`)
 
 - **`parley.mail.pop3.autologout` is now `maxIdleTime`** (default 10 minutes, `Pop3Server.DEFAULT_POP3_MAX_IDLE_TIME`; `setMaxIdleTime()`).
