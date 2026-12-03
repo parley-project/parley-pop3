@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.files.FileSourceFactory;
-import us.bringardner.parley.mail.store.MailLocks;
 import us.bringardner.parley.mail.store.MailboxRegistry;
 import us.bringardner.parley.net.lock.LockDomain;
 import us.bringardner.parley.net.lock.LockOptions;
@@ -44,8 +43,8 @@ public class TestSharedMaildrop {
 		System.setProperty("parley.mail.pop3." + FileUserRegistry.PROP_FILE_NAME, ACL_FILE);
 		System.setProperty("parley.mail.pop3." + Server.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
 		root = FileSourceFactory.getDefaultFactory().createTempDirectory("pop3shared");
-		MailLocks.writeStoreSettings(root, Sharing.CLUSTER); // the store's own settings
 		server = new Pop3Server(0, Pop3Server.POP3_NAME, false);
+		server.setStoreSharing(Sharing.CLUSTER); // the application tells it
 		server.setMaildropRoot(root);
 		server.setLoginFailureDelay(0);
 		server.startAndWait(10000);
