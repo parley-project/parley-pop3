@@ -22,10 +22,10 @@ import us.bringardner.parley.mail.server.AbstractMailProcessor;
 import us.bringardner.parley.mail.store.MailboxAcl;
 import us.bringardner.parley.net.IConnection;
 import us.bringardner.parley.net.sasl.SaslPrep;
-import us.bringardner.parley.net.server.ApopVerifier;
 import us.bringardner.parley.net.server.ICommand;
 import us.bringardner.parley.net.server.IRequestContext;
 import us.bringardner.parley.net.server.StateMachine;
+import us.bringardner.parley.pop3.ApopVerifier;
 import us.bringardner.parley.pop3.POP3;
 
 /**
@@ -330,7 +330,7 @@ public class Pop3RequestProcessor extends AbstractMailProcessor implements POP3 
 	/**
 	 * Log in with APOP (RFC 1939 section 7): the digest is MD5(timestamp + secret). The server's
 	 * user registry gives the user's plain text secret ({@link StoredCredentialType#PLAIN_TEXT})
-	 * to parley-net's {@link ApopVerifier}, through the session's {@code authenticate} with a
+	 * to the {@link ApopVerifier}, through the session's {@code authenticate} with a
 	 * {@link ProofCredential}; users without a plain text password can't use APOP. The user name
 	 * is prepared with SASLprep (RFC 6856 section 2.2).
 	 *

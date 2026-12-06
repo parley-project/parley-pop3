@@ -2,6 +2,10 @@
 
 ## parley-pop3 2.0.0 (unreleased)
 
+### Changed (2026-12-06: APOP comes from this module)
+
+- **`ApopDigest` and `ApopVerifier` moved here from parley-net** (`us.bringardner.parley.net.server`), now `us.bringardner.parley.pop3.ApopDigest` and `ApopVerifier`. Behavior is unchanged; their tests moved too (`TestApop`).
+
 ### Changed (2026-12-02: the DataStore)
 
 - **`FILE_SOURCE_PROP` is removed**, with the `fileSource` setting; the POP3 server's root is a path inside the suite's DataStore (`parley.mail.dataStore`, see parley-mail).
@@ -31,7 +35,7 @@
 - **Logins go through the session's `authenticate`** (parley-mail's `authenticate(user, password)` for USER/PASS,
   `Pop3SaslAuthenticator` for AUTH). A registry that can't answer gets `-ERR [SYS/TEMP]` for a login or a permission
   check, never a refusal.
-- **APOP is a `ProofCredential`** checked with parley-net's `ApopVerifier` against the registry's plain text secret
+- **APOP is a `ProofCredential`** checked with this module's `ApopVerifier` against the registry's plain text secret
   (`StoredCredentialType.PLAIN_TEXT`); the greeting's timestamp is sent when
   `getUserRegistry().supports(ProofCredential.class, PLAIN_TEXT)`.
 - **Failed logins are counted and delayed by parley-net** (POP3's own counting and `loginFailedDelay` calls are
