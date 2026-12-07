@@ -13,7 +13,7 @@ import us.bringardner.parley.iam.StoredCredentialType;
 import us.bringardner.parley.iam.credential.ProofCredential;
 import us.bringardner.parley.net.ServerTestSupport;
 import us.bringardner.parley.net.server.FileUserRegistry;
-import us.bringardner.parley.net.server.Server;
+import us.bringardner.parley.net.server.BlockingServer;
 
 /** APOP (RFC 1939 section 7): the digest, the verifier, and the check through the server's door. */
 public class TestApop {
@@ -36,7 +36,7 @@ public class TestApop {
 				.verify(new StoredCredential(StoredCredentialType.TSIG_SECRET, "tanstaaf")), "only a plain text secret");
 		assertNull(registry.findStoredCredential("hashed", StoredCredentialType.PLAIN_TEXT), "no APOP with a hashed password");
 
-		Server svr = new Server(0, "ApopServer-" + System.nanoTime());
+		BlockingServer svr = new BlockingServer(0, "ApopServer-" + System.nanoTime());
 		svr.setUserRegistry(registry);
 		AuthenticationResult in = apop(svr, "plain", ts, "c4c9334bac560ecc979e58001b3e22fb");
 		assertEquals(AuthenticationResult.Status.AUTHENTICATED, in.getStatus());
@@ -51,7 +51,7 @@ public class TestApop {
 		assertFalse(onlyHashed.supports(ProofCredential.class, StoredCredentialType.PLAIN_TEXT));
 	}
 
-	private static AuthenticationResult apop(Server svr, String user, String ts, String digest) {
+	private static AuthenticationResult apop(BlockingServer svr, String user, String ts, String digest) {
 		return svr.authenticate(new ProofCredential(user, StoredCredentialType.PLAIN_TEXT,
 				new ApopVerifier(ts, digest), ServerTestSupport.requester()));
 	}
