@@ -72,7 +72,7 @@ public class TestPop3Server {
 		System.setProperty("parley.mail.pop3.keyStoreName", KEYSTORE);
 		System.setProperty("parley.mail.pop3.keyStorePassword", ServerTestSupport.KEYSTORE_PASSWORD);
 		System.setProperty("parley.mail.pop3.keyStoreType", "PKCS12");
-		System.setProperty("parley.mail.pop3." + FileUserRegistry.PROP_FILE_NAME, ACL_FILE);
+		System.setProperty("parley.mail.pop3." + FileUserRegistry.PROPERTY_FILE, ACL_FILE);
 		System.setProperty("parley.mail.pop3." + BlockingServer.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
 
 		root = FileSourceFactory.getDefaultFactory().createTempDirectory("pop3test");

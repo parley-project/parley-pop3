@@ -25,7 +25,7 @@ import us.bringardner.parley.pop3.POP3;
  * {@link FileSource}, holding one file per message (see {@link Maildrop}).
  * <p>
  * Users come from the server's parley-iam user registry: one given with {@code setUserRegistry}
- * (parley-mail reads {@code parley.mail.users} into one), or the class the
+ * (or the class {@code parley.iam.registry} names), or the class the
  * {@code parley.mail.pop3.authenticationProvider} property names (parley-net's FileUserRegistry,
  * say). With none, a login is a configuration error, not a refused login. The registry decides
  * the permissions: a user needs read to open a maildrop and write to delete messages. The

@@ -40,7 +40,7 @@ public class TestSharedMaildrop {
 
 	@BeforeAll
 	public static void start() throws Exception {
-		System.setProperty("parley.mail.pop3." + FileUserRegistry.PROP_FILE_NAME, ACL_FILE);
+		System.setProperty("parley.mail.pop3." + FileUserRegistry.PROPERTY_FILE, ACL_FILE);
 		System.setProperty("parley.mail.pop3." + BlockingServer.AUTHENTICATION_PROVIDER_PROPERTY, FileUserRegistry.class.getName());
 		root = FileSourceFactory.getDefaultFactory().createTempDirectory("pop3shared");
 		server = new Pop3Server(0, Pop3Server.POP3_NAME, false);
