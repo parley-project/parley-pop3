@@ -251,4 +251,18 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	public void setUtf8Downgrade(Utf8Downgrade utf8Downgrade) {
 		this.utf8Downgrade = java.util.Objects.requireNonNull(utf8Downgrade);
 	}
+
+	/** The line a client is given when the server refuses its connection: {@value}. */
+	public static final String DEFAULT_SERVER_BUSY_MESSAGE = "-ERR [SYS/TEMP] Too busy or too many failed logins from your address, try again later";
+
+	/**
+	 * The line for a refused connection (too many connections, or an address banned for failed logins):
+	 * the one set, else {@link #DEFAULT_SERVER_BUSY_MESSAGE}, a negative reply with the SYS/TEMP response code (RFC 3206).
+	 */
+	@Override
+	public String getServerBusyMessage() {
+		String ret = super.getServerBusyMessage();
+		return ret == null ? DEFAULT_SERVER_BUSY_MESSAGE : ret;
+	}
+
 }

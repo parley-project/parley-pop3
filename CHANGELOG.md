@@ -2,6 +2,10 @@
 
 ## parley-pop3 2.0.0 (unreleased)
 
+### Added (2026-12-12: the refusal line of a banned or busy connection)
+
+- **`-ERR [SYS/TEMP]` is the line a refused connection is given** (`DEFAULT_SERVER_BUSY_MESSAGE`; `setServerBusyMessage` still overrides it). It is sent when the address is banned for too many failed logins (parley-net `loginBanFailures`, `loginBanWindow`, `loginBanTime`) and when `maxConnections` or `maxConnectionsPerClient` is reached, which used to close the connection without a word.
+
 ### Changed (2026-12-06: APOP comes from this module)
 
 - **`ApopDigest` and `ApopVerifier` moved here from parley-net** (`us.bringardner.parley.net.server`), now `us.bringardner.parley.pop3.ApopDigest` and `ApopVerifier`. Behavior is unchanged; their tests moved too (`TestApop`).
