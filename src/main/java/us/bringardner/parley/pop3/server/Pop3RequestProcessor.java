@@ -237,7 +237,7 @@ public class Pop3RequestProcessor extends AbstractMailProcessor implements POP3 
 			IConnection con = getConnection();
 			con.writeLine(OK + " " + status);
 			con.flush();
-			OutputStream raw = new BufferedOutputStream(new FilterOutputStream(con.getSocket().getOutputStream()) {
+			OutputStream raw = new BufferedOutputStream(new FilterOutputStream(con.getOutputStream()) {
 				@Override
 				public void write(byte[] b, int off, int len) throws IOException {
 					out.write(b, off, len);
@@ -245,7 +245,7 @@ public class Pop3RequestProcessor extends AbstractMailProcessor implements POP3 
 
 				@Override
 				public void close() throws IOException {
-					flush(); // never close the socket's stream
+					flush(); // never close the connection's stream
 				}
 			}, 64 * 1024);
 			try (DotStuffingOutputStream out = new DotStuffingOutputStream(raw)) {
