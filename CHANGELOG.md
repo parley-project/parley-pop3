@@ -2,6 +2,12 @@
 
 ## parley-pop3 2.0.0 (unreleased)
 
+### Changed (2026-12-22: Pop3Server runs on ParleyServer)
+
+- `Pop3Server` runs on parley-net's hub (through parley-mail's `AbstractMailServer`, now a `ParleyServer`), describes its settings and is listed in `META-INF/services`, so a program such as parley-server-admin can install it.
+- The greeting's APOP timestamp uses the `hostname` setting (`parley.mail.hostname` for all the mail servers); without one, the machine's name, as before.
+- **`ROOT_PROP` and `parley.mail.root` are removed**: the mail store is `dataStore` (`parley.mail.dataStore` for all the mail servers).
+
 ### Added (2026-12-12: the refusal line of a banned or busy connection)
 
 - **`-ERR [SYS/TEMP]` is the line a refused connection is given** (`DEFAULT_SERVER_BUSY_MESSAGE`; `setServerBusyMessage` still overrides it). It is sent when the address is banned for too many failed logins (parley-net `loginBanFailures`, `loginBanWindow`, `loginBanTime`) and when `maxConnections` or `maxConnectionsPerClient` is reached, which used to close the connection without a word.

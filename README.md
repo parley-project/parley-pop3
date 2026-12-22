@@ -19,7 +19,7 @@ Requires Java 11 or later. Depends on `parley-mail` and `parley-net` (which brin
 > parley-pop3 was split out of `us.bringardner:bjl_email` (BjlEmail). `us.bringardner.net.pop3` is now
 > `us.bringardner.parley.pop3`. Property names that start with a class name change with the package;
 > the `Pop3Server.*` properties are unchanged. In 2.0.0 every property was renamed (`parley.mail.pop3.*`,
-> `parley.mail.root`): see the CHANGELOG.
+> `parley.mail.dataStore`): see the CHANGELOG.
 
 ## Build
 
@@ -53,7 +53,7 @@ POP3 never writes messages. Mail is delivered by SMTP, or by your code through t
 `new MailStore(server.getMaildropDirectory("tony"), MailboxRegistry.get())`, `init(false)`, then
 `deliver(content, false)`.
 
-Or from the command line: `java us.bringardner.parley.pop3.server.Pop3Server -Dparley.mail.pop3.port=1110 -Dparley.mail.root=/var/mail/pop3`
+Or from the command line: `java us.bringardner.parley.pop3.server.Pop3Server -Dparley.mail.pop3.port=1110 -Dparley.mail.dataStore=/var/mail`
 
 `Pop3Server.main` runs POP3 and, when there is a TLS key store, POP3 with implicit TLS (skipped with a
 warning otherwise), with parley-net's `ServerMain.run`: settings from `parley-pop3.properties` in the
@@ -80,14 +80,15 @@ A server reads its settings from its own configuration (given by whoever made it
 |---|---|---|
 | `parley.mail.pop3.port` | 110 | Port (used by `Pop3Server.main`) |
 | `parley.mail.pop3s.port` | 995 | Port of POP3 with implicit TLS (`pop3s`, which runs when `parley.servers` lists it and it has a key store) |
-| `parley.mail.root` | (required) | Maildrop root; the store has its own settings (see parley-mail) |
-| `parley.mail.dataStore` | none | Where the servers keep their data: a path on the default file system or a `filesource:` URL (any file system). `parley.mail.root` is a path inside it; with no root the data store is the root |
+| `parley.mail.dataStore` | (required) | The mail store, a path or a `filesource:` URL; the same for SMTP, POP3 and IMAP |
+| `parley.mail.pop3.sharedStore` | host | How the store is shared: `off`, `host` or `cluster` |
+| `parley.mail.pop3.hostname` | the machine's name | The name in the greeting's APOP timestamp |
 | `parley.mail.pop3.maxIdleTime` | `10m` | Idle sessions are closed (a duration: `15m`; a bare number is ms; 0 never). RFC 1939 requires at least 10 minutes. `setMaxIdleTime()` |
 | `parley.mail.pop3.loginFailureDelay` | 1000 ms | Delay before replying to a failed login. `setLoginFailureDelay()` |
 | `parley.mail.pop3.requireTls` | false | Refuse USER, PASS, APOP and AUTH until STLS (or implicit TLS). `setRequireTls()` |
 | `parley.mail.pop3.utf8Downgrade` | `surrogate` | What a client that didn't send UTF8 gets for a message with UTF-8 headers: the RFC 6858 surrogate, or `reject` (`-ERR [UTF8]`). `setUtf8Downgrade()` |
 | `parley.mail.pop3.keyStoreName`, `parley.mail.pop3.keyStorePassword`, `parley.mail.pop3.keyStoreType` | none | Key store for STLS and implicit TLS. STLS is offered only when one is configured. |
-| `parley.mail.pop3.*` | | The listener's own settings use its prefix: the key store, the limits of parley-core's `AbstractCoreServer` (`maxConnections`, `maxLoginAttempts`, ...) and the user registry (`authenticationProvider`, `file`). A server with implicit TLS uses `parley.mail.pop3s`. |
+| `parley.mail.pop3.*` | | The listener's own settings use its prefix: the key store, the limits of parley-net's `ParleyServer` (`maxConnections`, `maxLoginAttempts`, ...) and the user registry (`authenticationProvider`, `file`). A server with implicit TLS uses `parley.mail.pop3s`. `dataStore`, `sharedStore`, `hostname` and the key store fall back to `parley.mail.<name>` (parley-mail). |
 
 ### Behaviour notes
 

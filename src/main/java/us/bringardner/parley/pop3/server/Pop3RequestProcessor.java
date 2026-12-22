@@ -68,7 +68,7 @@ public class Pop3RequestProcessor extends AbstractMailProcessor implements POP3 
 	/** The rights on the INBOX, read at login. */
 	private String inboxRights = "";
 	/** The APOP timestamp sent in the greeting (RFC 1939 section 7). */
-	private final String timestamp;
+	private String timestamp;
 	private transient Maildrop maildrop;
 	private String lockKey;
 	/** The maildrop's lock in the store's lock domain (reaches other servers), or null. */
@@ -80,16 +80,6 @@ public class Pop3RequestProcessor extends AbstractMailProcessor implements POP3 
 		setCommandFactory(new Pop3CommandFactory());
 		setName("Pop3RequestProcessor");
 		setPropertyPrefix("parley.mail.pop3.session");
-		timestamp = "<" + ProcessHandle.current().pid() + "." + System.currentTimeMillis() + "."
-				+ Long.toHexString(RANDOM.nextLong() & Long.MAX_VALUE) + "@" + hostName() + ">";
-	}
-
-	private static String hostName() {
-		try {
-			return java.net.InetAddress.getLocalHost().getHostName();
-		} catch (IOException | RuntimeException e) {
-			return "localhost";
-		}
 	}
 
 	/** The greeting, with the APOP timestamp only when the user registry keeps plain text secrets (RFC 1939 section 7). */
@@ -97,6 +87,8 @@ public class Pop3RequestProcessor extends AbstractMailProcessor implements POP3 
 	protected void sendGreeting() throws IOException {
 		UserRegistry registry = getServer().getUserRegistry();
 		apopOffered = registry != null && registry.supports(ProofCredential.class, StoredCredentialType.PLAIN_TEXT);
+		timestamp = "<" + ProcessHandle.current().pid() + "." + System.currentTimeMillis() + "."
+				+ Long.toHexString(RANDOM.nextLong() & Long.MAX_VALUE) + "@" + ((Pop3Server) getServer()).getApopHostName() + ">";
 		reply(REPLY_OK, getServer().getName() + " POP3 server ready" + (apopOffered ? " " + timestamp : ""));
 	}
 

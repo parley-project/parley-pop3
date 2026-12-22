@@ -3,9 +3,12 @@ package us.bringardner.parley.pop3.server;
 import us.bringardner.parley.net.server.ServerMain;
 import us.bringardner.parley.mail.server.AbstractMailServer;
 import java.io.IOException;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
+import us.bringardner.parley.core.setting.SettingDescriptor;
+import us.bringardner.parley.core.setting.SettingType;
 import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.net.IProcessor;
 import us.bringardner.parley.net.IProcessorFactory;
@@ -21,7 +24,7 @@ import us.bringardner.parley.pop3.POP3;
  * <li>{@link Pop3CommandFactory} maps each command to a class in the
  *     {@code commands} package.</li>
  * </ul>
- * Each user's maildrop is a directory under the maildrop root, a
+ * Each user's maildrop is a directory under the mail store (the data store), a
  * {@link FileSource}, holding one file per message (see {@link Maildrop}).
  * <p>
  * Users come from the server's parley-iam user registry: one given with {@code setUserRegistry}
@@ -41,8 +44,8 @@ import us.bringardner.parley.pop3.POP3;
  * <table>
  * <caption>Configuration</caption>
  * <tr><td>parley.mail.pop3.port</td><td>110</td><td>Port (parley.mail.pop3s.port, 995, with implicit TLS)</td></tr>
- * <tr><td>parley.mail.root</td><td>(required)</td><td>Maildrop root; the store carries its own settings (parley-mail's MailLocks)</td></tr>
- * <tr><td>parley.mail.dataStore</td><td>none</td><td>Where the servers keep their data: a path or a filesource: URL</td></tr>
+ * <tr><td>parley.mail.dataStore</td><td>(required)</td><td>The mail store: a path or a filesource: URL</td></tr>
+ * <tr><td>parley.mail.pop3.hostname</td><td>the machine's name</td><td>The name in the greeting's APOP timestamp</td></tr>
  * <tr><td>parley.mail.pop3.maxIdleTime</td><td>10m</td><td>Idle sessions are closed (RFC 1939: at least 10 minutes)</td></tr>
  * <tr><td>parley.mail.pop3.loginFailureDelay</td><td>1000 ms</td><td>Delay before replying to a failed login</td></tr>
  * <tr><td>parley.mail.pop3.maxLoginAttempts</td><td>3</td><td>Failed logins before the connection is closed</td></tr>
@@ -64,7 +67,6 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	public static final String POP3S_PREFIX = "parley.mail.pop3s";
 	/** A properties file main loads into the system properties. */
 	public static final String CONFIG_PROP = POP3_PREFIX + ".configFile";
-	public static final String ROOT_PROP = MAIL_ROOT_PROP;
 
 	/** RFC 1939 section 3: the autologout timer must be at least 10 minutes. The default of {@code maxIdleTime}. */
 	public static final long DEFAULT_POP3_MAX_IDLE_TIME = 10 * 60 * 1000L;
@@ -97,8 +99,12 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	/** The POP3 (port 110) server's {@link #UTF8_DOWNGRADE} */
 	public static final String UTF8_DOWNGRADE_PROP = POP3_PREFIX + "." + UTF8_DOWNGRADE;
 
-	private volatile Utf8Downgrade utf8Downgrade = Utf8Downgrade.parse(getProperty(propertyName(UTF8_DOWNGRADE), "surrogate"));
+	/** The name a server calls itself (in the APOP timestamp), after its prefix */
+	public static final String HOSTNAME = "hostname";
 
+	private volatile Utf8Downgrade utf8Downgrade = Utf8Downgrade.SURROGATE;
+	/** True when the application set the downgrade: the settings don't replace it */
+	private volatile boolean utf8DowngradeSet;
 
 	/** Maildrops in use, by canonical path (RFC 1939: one session per maildrop). */
 	private final ConcurrentHashMap<String, Pop3RequestProcessor> locks = new ConcurrentHashMap<>();
@@ -116,11 +122,6 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	@Override
 	protected String getSettingsFileProperty() {
 		return CONFIG_PROP;
-	}
-
-	@Override
-	protected String getRootProperty() {
-		return ROOT_PROP;
 	}
 
 	@Override
@@ -183,16 +184,50 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 		warnIfNoAccessControl();
 	}
 
-	/** This server's own settings, read when it is made and again when the start has read its file */
-	private void readServerSettings() {
-		setRequireTls(getBooleanProperty(propertyName(REQUIRE_TLS), false));
+	/** This server's own settings, read when it is made, when the start has read its file and when values are applied */
+	@Override
+	protected void readServerSettings() {
+		String tls = setting(REQUIRE_TLS);
+		if (tls != null) {
+			setRequireTls(Boolean.parseBoolean(tls));
+		}
+		if (!utf8DowngradeSet) {
+			String v = setting(UTF8_DOWNGRADE);
+			utf8Downgrade = v == null ? Utf8Downgrade.SURROGATE : Utf8Downgrade.parse(v);
+		}
 	}
 
 	@Override
-	protected void settingsRead(boolean fromFile) throws java.io.IOException {
-		super.settingsRead(fromFile);
-		if (fromFile) {
-			readServerSettings();
+	public List<SettingDescriptor> getSettingDescriptors() {
+		List<SettingDescriptor> ret = super.getSettingDescriptors();
+		ret.add(SettingDescriptor.builder(HOSTNAME, SettingType.TEXT).section("Mail")
+				.label("Host name").description("The name in the greeting's APOP timestamp. Empty: the machine's name.")
+				.defaultValue("")
+				.setter(v -> give(HOSTNAME, v)).getter(() -> {
+					String v = setting(HOSTNAME);
+					return v == null ? "" : v;
+				}).build());
+		ret.add(SettingDescriptor.builder(UTF8_DOWNGRADE, SettingType.CHOICE).section("Mail")
+				.label("UTF-8 downgrade")
+				.description("What a client that didn't send UTF8 gets for a message with UTF-8 headers: a surrogate (RFC 6858), or a refusal.")
+				.defaultValue("surrogate").allowed("surrogate", "reject")
+				.setter(v -> {
+					utf8DowngradeSet = false;
+					give(UTF8_DOWNGRADE, v);
+				}).getter(() -> utf8Downgrade.name().toLowerCase(Locale.ROOT)).build());
+		return ret;
+	}
+
+	/** The name in the greeting's APOP timestamp: the hostname setting, else the machine's name */
+	String getApopHostName() {
+		String ret = setting(HOSTNAME);
+		if (ret != null) {
+			return ret;
+		}
+		try {
+			return java.net.InetAddress.getLocalHost().getHostName();
+		} catch (IOException | RuntimeException e) {
+			return "localhost";
 		}
 	}
 
@@ -250,6 +285,7 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 	/** How sessions without UTF8 (RFC 6856) get messages with non-ASCII headers. */
 	public void setUtf8Downgrade(Utf8Downgrade utf8Downgrade) {
 		this.utf8Downgrade = java.util.Objects.requireNonNull(utf8Downgrade);
+		this.utf8DowngradeSet = true;
 	}
 
 	/** The line a client is given when the server refuses its connection: {@value}. */

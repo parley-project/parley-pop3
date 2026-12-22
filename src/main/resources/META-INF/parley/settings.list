@@ -7,3 +7,8 @@ prefix parley.mail.pop3s
 parley.mail.pop3.configFile
 parley.mail.{pop3,pop3s}.requireTls
 parley.mail.{pop3,pop3s}.utf8Downgrade
+parley.mail.{pop3,pop3s}.hostname
+
+# 2.0.0: the mail store is the data store
+renamed parley.mail.pop3.root parley.mail.pop3.dataStore
+renamed parley.mail.pop3s.root parley.mail.pop3s.dataStore
