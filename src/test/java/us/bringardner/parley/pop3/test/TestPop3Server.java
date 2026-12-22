@@ -80,6 +80,7 @@ public class TestPop3Server {
 		server = new Pop3Server(0, Pop3Server.POP3_NAME, false);
 		server.setMaildropRoot(root);
 		server.setLoginFailureDelay(0);
+		server.addListener("strict", 0, null, false).setRequireTls(true);
 		server.startAndWait(10000);
 		port = server.getLocalPort();
 	}
@@ -140,7 +141,11 @@ public class TestPop3Server {
 		final String greeting;
 
 		Client() throws IOException {
-			socket = new Socket("localhost", port);
+			this(port);
+		}
+
+		Client(int to) throws IOException {
+			socket = new Socket("localhost", to);
 			socket.setSoTimeout(30000);
 			in = new BufferedInputStream(socket.getInputStream());
 			out = socket.getOutputStream();
@@ -845,6 +850,35 @@ public class TestPop3Server {
 			assertTrue(c.cmd("STLS").startsWith("-ERR"));
 			c.login("tony", "secret");
 			assertTrue(c.cmd("STAT").startsWith("+OK"));
+			c.cmd("QUIT");
+		}
+	}
+
+	private static int strictPort(Pop3Server s) {
+		for (us.bringardner.parley.net.server.ParleyListener l : s.getListeners()) {
+			if (l.getName().equals("strict")) {
+				return l.getLocalPort();
+			}
+		}
+		throw new AssertionError("no port named strict");
+	}
+
+	/** A port that requires TLS does, though the server and its own port don't. */
+	@Test
+	public void testRequireTlsOnOnePort() throws Exception {
+		maildrop("tony");
+		try (Client c = new Client(strictPort(server))) {
+			c.cmd("CAPA");
+			assertFalse(c.multi().contains("USER"));
+			assertTrue(c.cmd("USER tony").startsWith("-ERR [AUTH]"));
+			assertTrue(c.cmd("AUTH PLAIN " + plain("", "tony", "secret")).startsWith("-ERR [AUTH]"));
+			c.cmd("STLS");
+			c.startTls();
+			c.login("tony", "secret");
+			c.cmd("QUIT");
+		}
+		try (Client c = new Client()) {
+			c.login("tony", "secret");
 			c.cmd("QUIT");
 		}
 	}

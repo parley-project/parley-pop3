@@ -2,6 +2,10 @@
 
 ## parley-pop3 2.0.0 (unreleased)
 
+### Added (2026-12-22: Require TLS per port)
+
+- **Require TLS can be set on each port** (Ports, `requireTls`): logins and `CAPA` follow the port the client came in on. Empty is the server's setting.
+
 ### Changed (2026-12-22: Pop3Server runs on ParleyServer)
 
 - `Pop3Server` runs on parley-net's hub (through parley-mail's `AbstractMailServer`, now a `ParleyServer`), describes its settings and is listed in `META-INF/services`, so a program such as parley-server-admin can install it.
