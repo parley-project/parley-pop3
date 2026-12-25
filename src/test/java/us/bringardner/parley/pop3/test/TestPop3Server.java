@@ -37,6 +37,7 @@ import javax.net.ssl.X509TrustManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
 import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.files.FileSourceFactory;
@@ -58,6 +59,7 @@ import us.bringardner.parley.logging.testing.ErrorsExpected;
  * a temp root and a generated key store for TLS.
  */
 @ErrorsExpected
+@Tag("smoke")
 public class TestPop3Server {
 
 	private static final String KEYSTORE = scratchFile("pop3keystore.p12");
