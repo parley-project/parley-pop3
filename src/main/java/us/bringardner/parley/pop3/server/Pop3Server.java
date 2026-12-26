@@ -179,9 +179,6 @@ public class Pop3Server extends AbstractMailServer implements POP3 {
 			}
 		});
 		readServerSettings();
-
-		// make the user registry now (authenticationProvider property), or warn that there is none
-		warnIfNoAccessControl();
 	}
 
 	/** This server's own settings, read when it is made, when the start has read its file and when values are applied */
